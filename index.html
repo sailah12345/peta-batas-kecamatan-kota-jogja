@@ -1,0 +1,454 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Peta Batas Kecamatan Kota Yogyakarta</title>
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+        }
+
+        header {
+            background: #123c69;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        header h2 {
+            margin-bottom: 8px;
+        }
+
+        header p {
+            font-size: 13px;
+        }
+
+        .container {
+            padding: 15px;
+        }
+
+        .info {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 6px #0001;
+        }
+
+        .info h3 {
+            color: #123c69;
+            margin-bottom: 8px;
+        }
+
+        #status {
+            font-size: 13px;
+            color: #555;
+        }
+
+        #map {
+            width: 100%;
+            height: 620px;
+            border: 2px solid #123c69;
+            border-radius: 10px;
+            z-index: 1;
+        }
+
+        .legend {
+            background: white;
+            padding: 12px;
+            line-height: 23px;
+            border-radius: 7px;
+            box-shadow: 0 1px 6px #777;
+        }
+
+        .legend i {
+            width: 15px;
+            height: 15px;
+            float: left;
+            margin-right: 8px;
+            margin-top: 4px;
+            border: 1px solid #555;
+        }
+
+        footer {
+            background: #123c69;
+            color: white;
+            text-align: center;
+            padding: 15px;
+            margin-top: 15px;
+            font-size: 12px;
+        }
+
+        .leaflet-popup-content {
+            line-height: 1.7;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>PETA BATAS ADMINISTRASI</h2>
+    <h3>KECAMATAN KOTA YOGYAKARTA</h3>
+    <p>Daerah Istimewa Yogyakarta - Indonesia</p>
+</header>
+
+<div class="container">
+
+    <div class="info">
+        <h3>Informasi Peta</h3>
+        <p>
+            Peta batas administrasi kecamatan Kota Yogyakarta
+            berdasarkan data geometri wilayah.
+        </p>
+        <br>
+        <p id="status">Memuat data batas kecamatan...</p>
+    </div>
+
+    <div id="map"></div>
+
+</div>
+
+<footer>
+    <p>
+        Peta Administrasi Kecamatan Kota Yogyakarta
+    </p>
+    <p>
+        Sumber geometri: BIG melalui layanan data wilayah-id.
+    </p>
+    <p>
+        © OpenStreetMap | Leaflet
+    </p>
+</footer>
+
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">
+</script>
+
+<script>
+
+// ========================================
+// 1. MEMBUAT PETA
+// ========================================
+
+const map = L.map('map').setView(
+    [-7.7972, 110.3688], 13
+);
+
+// Basemap OpenStreetMap
+L.tileLayer(
+    'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+    {
+        attribution: '&copy; OpenStreetMap contributors',
+        maxZoom: 19
+    }
+).addTo(map);
+
+
+// ========================================
+// 2. DAFTAR KECAMATAN KOTA YOGYAKARTA
+// ========================================
+
+const daftarKecamatan = [
+    "Danurejan",
+    "Gedongtengen",
+    "Gondokusuman",
+    "Gondomanan",
+    "Jetis",
+    "Kotagede",
+    "Kraton",
+    "Mantrijeron",
+    "Mergangsan",
+    "Ngampilan",
+    "Pakualaman",
+    "Tegalrejo",
+    "Umbulharjo",
+    "Wirobrajan"
+];
+
+
+// ========================================
+// 3. WARNA SETIAP KECAMATAN
+// ========================================
+
+const warnaKecamatan = [
+    "#e57373",
+    "#64b5f6",
+    "#81c784",
+    "#ffd54f",
+    "#ba68c8",
+    "#4db6ac",
+    "#ff8a65",
+    "#7986cb",
+    "#aed581",
+    "#f06292",
+    "#4fc3f7",
+    "#9575cd",
+    "#dce775",
+    "#ffb74d"
+];
+
+
+// ========================================
+// 4. STYLE BATAS WILAYAH
+// ========================================
+
+function style(feature) {
+
+    const nama = ambilNama(feature).toLowerCase();
+
+    let index = daftarKecamatan.findIndex(
+        n => n.toLowerCase() === nama
+    );
+
+    if (index < 0) index = 0;
+
+    return {
+        fillColor: warnaKecamatan[index],
+        weight: 2,
+        opacity: 1,
+        color: "#263238",
+        fillOpacity: 0.55
+    };
+}
+
+
+// ========================================
+// 5. MENGAMBIL NAMA KECAMATAN
+// ========================================
+
+function ambilNama(feature) {
+
+    const p = feature.properties || {};
+
+    const kandidat = [
+        p.name,
+        p.nama,
+        p.NAMOBJ,
+        p.namobj,
+        p.district_name,
+        p.nama_kecamatan,
+        p.WADMKC,
+        p.kecamatan
+    ];
+
+    for (const nilai of kandidat) {
+        if (nilai) return String(nilai).trim();
+    }
+
+    return "Kecamatan";
+}
+
+
+// ========================================
+// 6. POPUP INFORMASI
+// ========================================
+
+function onEachFeature(feature, layer) {
+
+    const nama = ambilNama(feature);
+
+    layer.bindPopup(`
+        <div>
+            <h3>Kecamatan ${nama}</h3>
+            <hr>
+            <p><b>Kabupaten/Kota:</b> Kota Yogyakarta</p>
+            <p><b>Provinsi:</b> Daerah Istimewa Yogyakarta</p>
+            <p><b>Jenis Wilayah:</b> Kecamatan</p>
+        </div>
+    `);
+
+    layer.bindTooltip(
+        nama,
+        {
+            permanent: true,
+            direction: "center",
+            className: "label-kecamatan"
+        }
+    );
+
+    layer.on({
+        mouseover: function(e) {
+            e.target.setStyle({
+                weight: 4,
+                color: "#111",
+                fillOpacity: 0.8
+            });
+        },
+
+        mouseout: function(e) {
+            geojsonLayer.resetStyle(e.target);
+        }
+    });
+}
+
+
+// ========================================
+// 7. MEMANGGIL DATA GEOJSON BATAS KECAMATAN
+// ========================================
+
+let geojsonLayer;
+
+async function loadBatasKecamatan() {
+
+    const status = document.getElementById("status");
+
+    const url =
+        "https://wilayah-id-api.dhanypedia.com/api/v1/boundaries/districts?regency_code=34.71&geometry=true";
+
+    try {
+
+        status.innerHTML = "Mengambil data batas wilayah...";
+
+        const response = await fetch(url);
+
+        if (!response.ok) {
+            throw new Error(
+                "HTTP Error: " + response.status
+            );
+        }
+
+        const hasil = await response.json();
+
+        // Mengambil GeoJSON dari respons API
+        let geojson = hasil.data || hasil;
+
+        if (geojson.type !== "FeatureCollection") {
+            if (geojson.features) {
+                geojson = {
+                    type: "FeatureCollection",
+                    features: geojson.features
+                };
+            } else {
+                throw new Error(
+                    "Format GeoJSON tidak ditemukan."
+                );
+            }
+        }
+
+        // Memastikan hanya kecamatan Kota Yogyakarta
+        geojson.features = geojson.features.filter(
+            feature => {
+                const nama = ambilNama(feature).toLowerCase();
+
+                return daftarKecamatan.some(
+                    kec => kec.toLowerCase() === nama
+                );
+            }
+        );
+
+        if (geojson.features.length === 0) {
+            throw new Error(
+                "Data kecamatan tidak ditemukan atau nama atribut berbeda."
+            );
+        }
+
+        // Menampilkan batas wilayah
+        geojsonLayer = L.geoJSON(
+            geojson,
+            {
+                style: style,
+                onEachFeature: onEachFeature
+            }
+        ).addTo(map);
+
+        // Zoom otomatis mengikuti seluruh wilayah
+        map.fitBounds(
+            geojsonLayer.getBounds(),
+            { padding: [20, 20] }
+        );
+
+        status.innerHTML =
+            "Data berhasil dimuat: " +
+            geojson.features.length +
+            " wilayah kecamatan.";
+
+        // Membuat legenda
+        buatLegenda();
+
+    } catch (error) {
+
+        console.error(error);
+
+        status.innerHTML =
+            "Gagal memuat data batas kecamatan. " +
+            "Periksa koneksi internet atau layanan API. " +
+            error.message;
+    }
+}
+
+
+// ========================================
+// 8. MEMBUAT LEGENDA PETA
+// ========================================
+
+function buatLegenda() {
+
+    const legend = L.control({
+        position: "bottomright"
+    });
+
+    legend.onAdd = function() {
+
+        const div = L.DomUtil.create(
+            "div",
+            "legend"
+        );
+
+        div.innerHTML =
+            "<b>Legenda Kecamatan</b><br>";
+
+        daftarKecamatan.forEach(
+            (nama, index) => {
+
+                div.innerHTML +=
+                    '<i style="background:' +
+                    warnaKecamatan[index] +
+                    '"></i>' +
+                    nama +
+                    '<br>';
+            }
+        );
+
+        return div;
+    };
+
+    legend.addTo(map);
+}
+
+
+// ========================================
+// 9. JALANKAN PETA
+// ========================================
+
+loadBatasKecamatan();
+
+</script>
+
+<style>
+.label-kecamatan {
+    background: rgba(255,255,255,0.8);
+    border: 1px solid #333;
+    color: #111;
+    font-weight: bold;
+    font-size: 10px;
+    box-shadow: none;
+}
+</style>
+
+</body>
+</html>
